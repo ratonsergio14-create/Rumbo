@@ -80,8 +80,9 @@ app.post('/trips/:slug/stops', async c => {
   if (!trip.ok) return c.json({ error: 'Viaje no encontrado' }, 404)
   const t = await c.env.DB.prepare('SELECT id FROM trips WHERE slug = ?').bind(c.req.param('slug')).first<any>()
   const b = await parseBody(c)
-  const result = await c.env.DB.prepare('INSERT INTO stops (id,trip_id,day_number,sort_order,time_label,title,category,note,cost,paid_by,split_between,author_name,affiliate_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(uid(),t.id,Number(b.day_number||0),Number(b.sort_order||0),b.time_label||'',String(b.title||'Nueva parada'),b.category||'Plan',b.note||'',Number(b.cost||0),b.paid_by||null,jsonArray(b.split_between),b.author_name||null,b.affiliate_type||null).run()
-  return c.json({ id: result.meta?.last_row_id }, 201)
+  const id = uid()
+  await c.env.DB.prepare('INSERT INTO stops (id,trip_id,day_number,sort_order,time_label,title,category,note,cost,paid_by,split_between,author_name,affiliate_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,t.id,Number(b.day_number||0),Number(b.sort_order||0),b.time_label||'',String(b.title||'Nueva parada'),b.category||'Plan',b.note||'',Number(b.cost||0),b.paid_by||null,jsonArray(b.split_between),b.author_name||null,b.affiliate_type||null).run()
+  return c.json({ id }, 201)
 })
 
 app.patch('/stops/:id', async c => {
